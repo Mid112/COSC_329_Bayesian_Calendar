@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bayesian Study Planner · Decision Report</title>
+  <style>
+    :root { color-scheme:light; --ink:#173130; --muted:#526965; --line:#d9e3de; --accent:#145c48; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f4f5ef; color:var(--ink); font:16px/1.6 system-ui,sans-serif; }
+    main { max-width:1120px; margin:auto; padding:56px 24px; }
+    header { border-bottom:1px solid var(--line); padding-bottom:30px; }
+    .eyebrow { text-transform:uppercase; letter-spacing:.12em; font-size:12px; font-weight:700; color:var(--accent); }
+    h1 { font-size:clamp(32px,5vw,54px); line-height:1.1; letter-spacing:-.045em; margin:14px 0 20px; }
+    header p { max-width:720px; font-size:18px; }
+    p { color:var(--muted); }
+    h2 { font-size:25px; letter-spacing:-.025em; }
+    h3 { font-size:32px; margin:4px 0; }
+    .section-head { display:flex; gap:16px; align-items:center; justify-content:space-between; }
+    section { margin:36px 0; }
+    .pill { font-size:13px; background:#e5ece6; padding:5px 13px; border-radius:20px; white-space:nowrap; }
+    article { background:white; border:1px solid var(--line); border-radius:16px; padding:28px; margin:18px 0; }
+    .slot { font-weight:650; color:var(--accent); margin:0; }
+    .table-scroll { overflow-x:auto; margin-top:24px; }
+    table { border-collapse:collapse; width:100%; text-align:left; white-space:nowrap; font-size:14px; }
+    th { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    th, td { padding:13px 12px; border-bottom:1px solid var(--line); }
+    tr.selected { background:#e9f5ed; }
+    tr.selected td:first-child { border-left:3px solid var(--accent); }
+    footer { font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:24px; }
+    code { background:#e5ece6; padding:3px 7px; border-radius:4px; }
+    @media (max-width:600px) {
+      main { padding:32px 14px; }
+      article { padding:18px; }
+      .section-head { align-items:flex-start; }
+    }
+    @media print {
+      body { background:white; }
+      main { padding:0; }
+      article, section { break-inside:avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">Bayesian Study Planner / Decision Report</div>
+      <h1>A study plan that responds<br>to the student.</h1>
+      <p>Exact Bayesian inference weighs exam readiness against stress and study time.
+        Each decision compares all three actions and selects the highest expected utility
+        that fits the calendar.</p>
+      <p><code>EU = success reward × P(pass) − expected stress cost − time cost</code></p>
+    </header>
+    <!-- REPORT_CONTENT -->
+    <footer>
+      Probabilities are outputs of a handcrafted teaching model, not calibrated exam predictions.
+      Demo students are independent scenarios. Rest removes only this exam's future
+      planner-created sessions today. Full joint distributions, evidence and utility
+      preferences are recorded in the JSON reports.
+    </footer>
+  </main>
+</body>
+</html>

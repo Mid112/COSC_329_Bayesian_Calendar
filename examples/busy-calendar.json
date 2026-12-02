@@ -1,0 +1,10 @@
+{
+  "events": [
+    {
+      "id": "existing-lecture",
+      "summary": "COSC lecture",
+      "start": {"dateTime": "2026-11-30T09:00:00-07:00"},
+      "end": {"dateTime": "2026-11-30T10:00:00-07:00"}
+    }
+  ]
+}

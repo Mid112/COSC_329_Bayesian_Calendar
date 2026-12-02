@@ -1,0 +1,18 @@
+{
+  "timezone": "America/Vancouver",
+  "stress": "low",
+  "availability": {"start": "09:00", "end": "20:00", "max_study_hours": 5},
+  "preferences": {"success_reward": 100, "medium_stress_cost": 12, "high_stress_cost": 40, "hourly_cost": 3},
+  "exams": [
+    {
+      "id": "cosc329-final",
+      "title": "COSC 329 Final",
+      "exam_at": "2026-12-04T09:00:00-07:00",
+      "concepts": [
+        {"name": "Conditional probability", "difficulty": "hard", "mastery": "low"},
+        {"name": "Bayesian networks", "difficulty": "hard", "mastery": "low"},
+        {"name": "Expected utility", "difficulty": "hard", "mastery": "low"}
+      ]
+    }
+  ]
+}

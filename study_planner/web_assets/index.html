@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f6fc">
+  <title>Study Planner</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#planner">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>Study Planner<small>Bayesian scheduling</small></span>
+      </a>
+      <nav aria-label="Workspace">
+        <button type="button" data-view="planner" aria-current="page"><span aria-hidden="true">▦</span> Planner</button>
+        <button type="button" data-view="practice-calendar"><span aria-hidden="true">▤</span> Practice calendar</button>
+        <button type="button" data-view="scenarios"><span aria-hidden="true">◈</span> Student scenarios</button>
+        <button type="button" data-view="model"><span aria-hidden="true">⌘</span> Model &amp; utility</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="status-dot" id="connection-dot"></span>
+        <div><strong id="sidebar-status">Practice calendar</strong><small id="sidebar-detail">Stored on this device</small></div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <span id="today-label">Your workspace</span>
+        <button type="button" class="button secondary" id="calendar-settings"><span aria-hidden="true">▣</span> Google Calendar</button>
+      </header>
+      <main>
+        <p class="notice" id="global-message" role="status" hidden></p>
+        <section id="planner" class="view">
+          <div class="page-title">
+            <h1>Plan your study day</h1>
+            <p>Add your exams and rate your mastery. See which study action fits today.</p>
+          </div>
+          <div class="planning-layout">
+            <form id="profile-form">
+              <section class="card settings-card" aria-labelledby="settings-title">
+                <div class="section-heading">
+                  <div><h2 id="settings-title">Study preferences</h2><p>Set your stress, time zone, and study window.</p></div>
+                </div>
+                <div class="form-grid two">
+                  <label>Current stress<select id="stress"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+                  <label>Time zone<input required maxlength="80" id="timezone" list="timezones" placeholder="America/Vancouver"></label>
+                  <datalist id="timezones"></datalist>
+                </div>
+                <div class="form-grid three">
+                  <label>Available from<input required id="day-start" type="time" value="09:00"></label>
+                  <label>Available until<input required id="day-end" type="time" value="20:00"></label>
+                  <label>Daily limit (hours)<input required id="max-hours" type="number" min="0" max="12" step="0.25" value="5"></label>
+                </div>
+                <details class="preferences">
+                  <summary>Customize utility weights</summary>
+                  <p>Higher costs make the planner favor lower stress or shorter sessions.</p>
+                  <div class="form-grid two">
+                    <label>Pass reward<input id="success-reward" type="number" min="0.01" max="1000" step="any" value="100"></label>
+                    <label>Time cost per hour<input id="hourly-cost" type="number" min="0" max="1000" step="any" value="3"></label>
+                    <label>Medium stress cost<input id="medium-cost" type="number" min="0" max="1000" step="any" value="12"></label>
+                    <label>High stress cost<input id="high-cost" type="number" min="0" max="1000" step="any" value="40"></label>
+                  </div>
+                </details>
+              </section>
+              <section class="exams-section" aria-labelledby="exams-title">
+                <div class="section-heading">
+                  <div><h2 id="exams-title">Upcoming exams</h2><p>Enter three concepts per exam.</p></div>
+                  <button type="button" class="button secondary" id="add-exam"><span aria-hidden="true">＋</span> Add exam</button>
+                </div>
+                <div id="exams"></div>
+              </section>
+              <div class="form-actions">
+                <p class="notice error" id="form-error" role="alert" hidden></p>
+                <button type="submit" class="button primary" id="generate">Generate study plan</button>
+              </div>
+            </form>
+
+            <aside class="result-column" aria-labelledby="plan-title">
+              <section class="card result-card">
+                <div class="section-heading">
+                  <div><h2 id="plan-title">Today's study plan</h2><p>Review the recommendation before saving.</p></div>
+                </div>
+                <label class="target-label">Calendar
+                  <select id="calendar-mode">
+                    <option value="practice">Practice calendar</option>
+                    <option value="google" disabled>Google Calendar</option>
+                  </select>
+                </label>
+                <div id="result-empty" class="empty">
+                  <span class="empty-icon" aria-hidden="true">▦</span>
+                  <strong>Your plan will appear here</strong>
+                  <p>Enter an exam and generate a plan to compare study, review, and rest.</p>
+                </div>
+                <div id="results"></div>
+                <p class="notice" id="result-message" role="status" hidden></p>
+                <button type="button" class="button primary full" id="apply-plan" hidden>Save to practice calendar</button>
+                <a class="button secondary full" id="view-practice-calendar" href="#practice-calendar" hidden>View practice calendar</a>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <section id="practice-calendar" class="view" hidden>
+          <div class="page-title">
+            <h1>Practice calendar</h1>
+            <p>View study sessions saved on this device.</p>
+          </div>
+          <div class="card agenda-card">
+            <div class="section-heading">
+              <div><h2>Saved sessions</h2><p id="practice-timezone"></p></div>
+              <button type="button" class="button secondary" id="refresh-practice">Refresh</button>
+            </div>
+            <div id="practice-events"></div>
+            <p class="notice" id="practice-message" role="status" hidden></p>
+          </div>
+        </section>
+
+        <section id="scenarios" class="view" hidden>
+          <div class="page-title">
+            <h1>Student scenarios</h1>
+            <p>Compare how mastery, difficulty, stress, and exam timing change the recommendation.</p>
+          </div>
+          <div class="scenario-layout">
+            <section class="card scenario-list" aria-label="Student scenarios">
+              <h2>Choose a scenario</h2>
+              <p class="subtle">These simulations use a practice calendar with an existing lecture.</p>
+              <div id="scenario-buttons"></div>
+            </section>
+            <div id="scenario-result" class="card scenario-result" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section id="model" class="view" hidden>
+          <div class="page-title">
+            <h1>Model &amp; utility</h1>
+            <p>How the planner turns student evidence into an action.</p>
+          </div>
+          <div class="model-grid">
+            <article class="card">
+              <h2>Ten network variables</h2>
+              <p>Each of three concepts has a difficulty node and a mastery node. The remaining four variables are current stress, exam proximity, post-action stress, and exam success.</p>
+              <div class="model-flow">
+                <span>Difficulty → Mastery → Exam success</span>
+                <span>Current stress → Post-action stress → Exam success</span>
+                <span>Exam proximity → Post-action stress and exam success</span>
+              </div>
+              <p>Difficulty also directly affects exam success. Exam proximity is urgent at 0–2 days, soon at 3–7 days, and early at 8 or more days.</p>
+            </article>
+            <article class="card">
+              <h2>Expected utility</h2>
+              <p>Each outcome gets a pass reward, a post-action stress cost, and a time cost. The planner weights each outcome's score by its probability.</p>
+              <pre>EU = 100 × P(pass)
+   − 12 × P(medium stress)
+   − 40 × P(high stress)
+   − 3 × study hours</pre>
+              <p>These are the default weights. The highest score among feasible actions wins. A tie favors fewer study hours.</p>
+            </article>
+            <article class="card">
+              <h2>Difficulty and unknown mastery</h2>
+              <p>The handcrafted mastery table gives harder topics a greater chance of low mastery. Known mastery replaces this prior as evidence.</p>
+              <table>
+                <thead><tr><th scope="col">Difficulty</th><th scope="col">Low</th><th scope="col">Medium</th><th scope="col">High</th></tr></thead>
+                <tbody><tr><th scope="row">Easy</th><td>15%</td><td>35%</td><td>50%</td></tr><tr><th scope="row">Hard</th><td>45%</td><td>40%</td><td>15%</td></tr></tbody>
+              </table>
+              <p>Study closes 0%, 20%, or 65% of the remaining mastery gap for rest, review, or intensive study. Hard topics receive 85% of that gain. These assumptions help generate the conditional probability tables.</p>
+            </article>
+            <article class="card">
+              <h2>Inference</h2>
+              <p>For each action, pgmpy's exact Variable Elimination algorithm computes the joint distribution of exam success and post-action stress given the student's evidence.</p>
+              <p>When mastery is unknown, the algorithm sums over all possible mastery levels. The report shows the pass and high-stress probabilities and the expected utility for every action.</p>
+              <p>The probabilities come from a handcrafted teaching model. Exam outcomes vary.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <template id="exam-template">
+    <section class="card exam-card">
+      <div class="section-heading">
+        <h3 class="exam-heading">Exam</h3>
+        <button type="button" class="button quiet remove-exam">Remove</button>
+      </div>
+      <div class="form-grid two exam-details">
+        <label class="exam-name">Exam name<input required maxlength="120" data-field="title" placeholder="e.g. COSC 329 Final"></label>
+        <label>Exam date<input required type="date" data-field="exam_date"></label>
+        <label>Exam time<input required type="time" data-field="exam_time"></label>
+      </div>
+      <div class="concepts"></div>
+    </section>
+  </template>
+  <template id="concept-template">
+    <div class="concept-row">
+      <label class="concept-name"><span>Concept name</span><input required maxlength="100" placeholder="e.g. Bayes' rule"></label>
+      <label>Difficulty<select><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
+      <label>Mastery<select><option value="">Unknown</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+    </div>
+  </template>
+
+  <dialog id="calendar-dialog" aria-labelledby="calendar-dialog-title">
+    <div class="section-heading">
+      <h2 id="calendar-dialog-title">Google Calendar</h2>
+      <button type="button" class="button quiet" id="close-calendar" aria-label="Close calendar settings">✕</button>
+    </div>
+    <p id="calendar-status"></p>
+    <div id="calendar-setup">
+      <p>Enable Calendar API in a Google Cloud project, configure the OAuth consent screen, and create a <strong>Desktop app</strong> OAuth client. If your app is in testing, add your Google account as a test user.</p>
+      <p><a href="https://developers.google.com/workspace/calendar/api/quickstart/python#set_up_your_environment" target="_blank" rel="noopener noreferrer">Google setup guide</a></p>
+      <label for="google-file">Desktop OAuth client JSON</label>
+      <input type="file" id="google-file" accept=".json,application/json">
+      <button type="button" class="button secondary" id="upload-google">Use this file</button>
+    </div>
+    <p id="calendar-error" class="notice error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" class="button primary" id="connect-google" hidden>Connect Google Calendar</button>
+      <button type="button" class="button secondary" id="change-google" hidden>Change OAuth file</button>
+      <button type="button" class="button secondary" id="disconnect-google" hidden>Disconnect</button>
+    </div>
+  </dialog>
+</body>
+</html>
