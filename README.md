@@ -7,7 +7,7 @@ The system decides what to schedule **today**, using upcoming exam dates, diffic
 ## Final submission
 
 - **Code** [GitHub repository](https://github.com/Mid112/COSC_329_Bayesian_Calendar)
-- **Report** [Final submission PDF](output/pdf/Bayesian_Study_Planner_Final_Report.pdf)
+- **Report** [Final submission PDF](Study_Planner_Final_Report.pdf)
 - **Model** [Network graph, CPTs, inference query, and utility](docs/model.md)
 - **Verification** [Feature evidence, all test cases and data, and pass criteria](docs/review.md)
 
