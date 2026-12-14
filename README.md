@@ -4,6 +4,32 @@ A complete Python implementation of the one-person study planning assignment. It
 
 The system decides what to schedule **today**, using upcoming exam dates, difficulty and mastery of three concepts, current stress, personal utility weights, existing calendar events and a daily time budget. Generate a new plan after updating mastery or stress to adapt future sessions.
 
+## Final submission
+
+- **Code** [GitHub repository](https://github.com/Mid112/COSC_329_Bayesian_Calendar)
+- **Report** [Final submission PDF](output/pdf/Bayesian_Study_Planner_Final_Report.pdf)
+- **Model** [Network graph, CPTs, inference query, and utility](docs/model.md)
+- **Verification** [Feature evidence, all test cases and data, and pass criteria](docs/review.md)
+
+On a fresh checkout, run these commands with Python 3.11 or later:
+
+```sh
+git clone https://github.com/Mid112/COSC_329_Bayesian_Calendar.git
+cd COSC_329_Bayesian_Calendar
+make install
+make demo
+```
+
+Open `out/demo/report.html` for the six deterministic cases. Run `make web` to explore the same decisions under **Student scenarios**, or enter your own exam under **Planner**. Both paths work with the practice calendar and require no Google credentials. Run `make test` for the automated suite and `make check` for lint and formatting.
+
+## Project and bug status
+
+The one-person scope is complete. The browser accepts exam evidence, the ten-variable model compares three actions by expected utility, and the scheduler applies feasible sessions or rest to the selected calendar. The practice calendar displays saved sessions. The scenarios demonstrate intensive study, light review, rest, a controlled change in difficulty, and replanning after updated evidence.
+
+**Submission verification (December 13, 2026)** covered a fresh snapshot of commit `f2c7415` using Python 3.14.7. All **90 automated cases passed**. Python statement coverage was **84%** (861 of 1,025 statements), and the demo and code checks passed. This coverage measures which Python statements ran during tests. Model behavior was evaluated against exact calculations and synthetic scenarios. No student data was collected, so there is no measured prediction accuracy.
+
+**Known limitations** include daily planning, exactly three concepts per exam, and checking availability on one calendar. A failed Google sync can leave partial changes because updates are separate API operations. Google OAuth and calendar requests were tested with mocks. A live account still requires setup and authorization. The practice calendar and demo are available immediately. See [testing and known issues](docs/review.md).
+
 ## Open the app
 
 On macOS, double-click **Start Study Planner.command** in the project folder. It starts the app and opens your browser. From a terminal in the project folder, use:
@@ -34,7 +60,7 @@ python -m pip install '.[dev]'
 study-planner demo
 ```
 
-The environment in this workspace is already installed. You can run:
+After installation, you can also run the demo directly with the project interpreter:
 
 ```sh
 .venv/bin/python -m study_planner demo
@@ -157,16 +183,14 @@ study-planner export-cpts --output out/cpts
 
 [docs/model.md](docs/model.md) documents the graph, all parameters, generated CPTs, inference query and expected utility calculation. [docs/review.md](docs/review.md) maps the implementation to the assignment and records the verification scope.
 
-```text
-study_planner/domain.py          Validated profile, concepts, actions and preferences
-study_planner/model.py           Ten-node network, CPTs, exact inference and utility
-study_planner/planner.py         Feasibility, action selection and reconciliation
-study_planner/calendar_api.py    Google Calendar, offline calendar and ICS export
-study_planner/demo.py            Reproducible student scenarios and evidence update
-study_planner/cli.py             Command line interface
-study_planner/report.py          JSON, HTML and calendar artifacts
-tests/                          Model, scheduler, API, input and end-to-end tests
-```
+| Original project feature | Implementation and evidence |
+| --- | --- |
+| Enter exam dates, difficulty, mastery, stress, and availability | [Browser interface](study_planner/web_assets/index.html), [form logic](study_planner/web_assets/app.js), [web routes](study_planner/web.py), [input models](study_planner/domain.py), and [example profile](examples/student.json) |
+| Build and query a compact Bayesian network | [Probability tables and inference](study_planner/model.py), with the graph and all parameters in the [model specification](docs/model.md) |
+| Compare three actions and select a feasible slot | [Expected utility](study_planner/model.py) and [planner and reconciling logic](study_planner/planner.py). The scheduler honors availability, exam starts, study budgets, and existing commitments. |
+| Apply plans and replan using a calendar API | [Local and Google adapters](study_planner/calendar_api.py), [browser OAuth](study_planner/web_google.py), and the [Practice calendar view](study_planner/web_assets/index.html) |
+| Demonstrate differences between students and evidence | [Reproducible profiles and demo](study_planner/demo.py), [browser scenarios](study_planner/web.py), and [HTML, JSON, and calendar exports](study_planner/report.py) |
+| Run and verify the program | [CLI entry point](study_planner/cli.py), [Makefile](Makefile), [package setup](pyproject.toml), and [complete test and data index](docs/review.md#automated-test-cases-and-data) |
 
 ## Troubleshooting the installed command
 
